@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0a0f1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>NDA MISSION — Ali</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060a14;
+  --bg2: #0d1526;
+  --card: #111c35;
+  --border: #1e2d50;
+  --accent: #f5a623;
+  --accent2: #00d4ff;
+  --red: #ff4757;
+  --green: #2ed573;
+  --text: #e8eaf0;
+  --muted: #5a6a8a;
+  --love: #ff6b9d;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { background:var(--bg); color:var(--text); font-family:'Rajdhani',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+body::before {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    radial-gradient(1px 1px at 15% 25%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 75% 12%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 45% 65%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 88% 78%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 5% 90%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(2px 2px at 30% 8%, rgba(245,166,35,0.4) 0%, transparent 100%),
+    radial-gradient(2px 2px at 92% 35%, rgba(0,212,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 88%, rgba(255,107,157,0.3) 0%, transparent 100%);
+}
+
+.nav {
+  position:fixed; bottom:0; left:0; right:0; z-index:100;
+  background:rgba(6,10,20,0.97);
+  border-top:1px solid var(--border);
+  display:flex;
+  backdrop-filter:blur(20px);
+}
+.nav-btn {
+  flex:1; padding:12px 4px 16px;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  background:none; border:none; color:var(--muted);
+  font-family:'Rajdhani',sans-serif; font-size:11px; font-weight:600;
+  letter-spacing:0.5px; cursor:pointer; transition:color 0.2s;
+}
+.nav-btn.active { color:var(--accent); }
+.nav-btn svg { width:22px; height:22px; }
+
+.screen { display:none; padding:20px 16px 90px; min-height:100vh; position:relative; z-index:1; }
+.screen.active { display:block; animation:fadeIn 0.3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+.header { margin-bottom:24px; }
+.header-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+.screen-title { font-family:'Bebas Neue'; font-size:32px; letter-spacing:2px; color:var(--accent); }
+.date-chip {
+  background:var(--card); border:1px solid var(--border);
+  padding:4px 12px; border-radius:20px;
+  font-size:12px; color:var(--muted); font-family:'Space Mono'; font-weight:700;
+}
+.header-sub { font-size:13px; color:var(--muted); letter-spacing:0.5px; }
+
+.card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:12px; padding:16px; margin-bottom:14px;
+  position:relative; overflow:hidden;
+}
+.card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg, var(--accent), transparent);
+}
+.card.love::before { background:linear-gradient(90deg, var(--love), transparent); }
+.card.blue::before { background:linear-gradient(90deg, var(--accent2), transparent); }
+.card.green-card::before { background:linear-gradient(90deg, var(--green), transparent); }
+.card-title { font-size:11px; font-weight:700; letter-spacing:1.5px; color:var(--muted); text-transform:uppercase; margin-bottom:10px; }
+
+/* HOME */
+.rank-badge { text-align:center; padding:20px 0 16px; }
+.rank-label { font-family:'Bebas Neue'; font-size:14px; letter-spacing:3px; color:var(--muted); }
+.rank-name { font-family:'Bebas Neue'; font-size:48px; letter-spacing:4px; color:var(--accent); line-height:1; }
+.rank-sub { font-size:12px; color:var(--muted); margin-top:4px; }
+
+.countdown-row { display:flex; gap:8px; justify-content:center; margin:16px 0; }
+.countdown-box {
+  flex:1; background:var(--bg2); border:1px solid var(--border);
+  border-radius:10px; padding:10px 4px; text-align:center;
+}
+.countdown-num { font-family:'Bebas Neue'; font-size:28px; color:var(--accent2); line-height:1; }
+.countdown-lbl { font-size:10px; color:var(--muted); letter-spacing:1px; margin-top:2px; }
+
+.quote-box {
+  background:linear-gradient(135deg, rgba(245,166,35,0.08), rgba(0,212,255,0.05));
+  border:1px solid rgba(245,166,35,0.2);
+  border-radius:12px; padding:16px; margin-bottom:14px; text-align:center;
+}
+.quote-text { font-size:15px; font-weight:600; line-height:1.5; color:var(--text); font-style:italic; }
+.quote-attr { font-size:11px; color:var(--muted); margin-top:8px; }
+
+.stat-row { display:flex; gap:10px; margin-bottom:14px; }
+.stat-box {
+  flex:1; background:var(--card); border:1px solid var(--border);
+  border-radius:10px; padding:12px; text-align:center;
+}
+.stat-num { font-family:'Bebas Neue'; font-size:26px; color:var(--accent); }
+.stat-lbl { font-size:11px; color:var(--muted); letter-spacing:0.5px; }
+
+.love-row { display:flex; align-items:center; gap:12px; }
+.love-avatar {
+  width:48px; height:48px; border-radius:50%;
+  background:linear-gradient(135deg, var(--love), #ff8fab);
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; flex-shrink:0;
+  border:2px solid rgba(255,107,157,0.3);
+}
+.love-info { flex:1; }
+.love-name { font-size:17px; font-weight:700; color:var(--love); }
+.love-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+.love-days { font-family:'Bebas Neue'; font-size:22px; color:var(--accent); }
+
+/* TIMETABLE */
+.day-tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:16px; scrollbar-width:none; }
+.day-tabs::-webkit-scrollbar { display:none; }
+.day-tab {
+  flex-shrink:0; padding:6px 14px; border-radius:20px;
+  background:var(--card); border:1px solid var(--border);
+  color:var(--muted); font-family:'Rajdhani'; font-size:13px; font-weight:700;
+  cursor:pointer; transition:all 0.2s;
+}
+.day-tab.active { background:var(--accent); color:var(--bg); border-color:var(--accent); }
+
+.slot-list { display:flex; flex-direction:column; gap:8px; }
+.slot-item {
+  display:flex; align-items:center; gap:12px;
+  background:var(--card); border:1px solid var(--border);
+  border-radius:10px; padding:12px 14px; cursor:pointer; transition:all 0.2s;
+}
+.slot-item.done { opacity:0.5; }
+.slot-item.done .slot-subject { text-decoration:line-through; }
+.slot-time { font-family:'Space Mono'; font-size:11px; color:var(--accent2); width:52px; flex-shrink:0; }
+.slot-subject { flex:1; font-size:15px; font-weight:600; }
+.slot-dur { font-size:11px; color:var(--muted); }
+.slot-check {
+  width:22px; height:22px; border-radius:50%;
+  border:2px solid var(--border); flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; transition:all 0.2s;
+}
+.slot-item.done .slot-check { background:var(--green); border-color:var(--green); }
+
+.add-slot-btn {
+  width:100%; padding:12px; border-radius:10px;
+  background:transparent; border:1px dashed var(--border);
+  color:var(--muted); font-family:'Rajdhani'; font-size:14px; font-weight:600;
+  cursor:pointer; margin-top:8px; transition:all 0.2s;
+}
+
+/* SYLLABUS */
+.subject-tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:16px; scrollbar-width:none; }
+.subject-tabs::-webkit-scrollbar { display:none; }
+.subject-tab {
+  flex-shrink:0; padding:6px 14px; border-radius:20px;
+  background:var(--card); border:1px solid var(--border);
+  color:var(--muted); font-family:'Rajdhani'; font-size:13px; font-weight:700;
+  cursor:pointer; transition:all 0.2s;
+}
+.subject-tab.active { background:var(--accent2); color:var(--bg); border-color:var(--accent2); }
+
+.progress-bar-wrap { background:var(--bg2); border-radius:10px; height:8px; margin:6px 0 14px; overflow:hidden; }
+.progress-bar-fill { height:100%; border-radius:10px; background:linear-gradient(90deg, var(--accent2), var(--green)); transition:width 0.5s ease; }
+
+.topic-item {
+  display:flex; align-items:center; gap:12px;
+  padding:11px 14px; border-radius:10px;
+  background:var(--card); border:1px solid var(--border);
+  margin-bottom:8px; cursor:pointer; transition:all 0.2s;
+}
+.topic-item.done { opacity:0.55; }
+.topic-item.done .topic-name { text-decoration:line-through; }
+.topic-name { flex:1; font-size:14px; font-weight:600; }
+.topic-tag { font-size:10px; padding:2px 8px; border-radius:10px; font-weight:700; letter-spacing:0.5px; }
+.tag-imp { background:rgba(255,71,87,0.15); color:var(--red); border:1px solid rgba(255,71,87,0.3); }
+.tag-med { background:rgba(245,166,35,0.15); color:var(--accent); border:1px solid rgba(245,166,35,0.3); }
+.tag-easy { background:rgba(46,213,115,0.15); color:var(--green); border:1px solid rgba(46,213,115,0.3); }
+.topic-check {
+  width:20px; height:20px; border-radius:4px;
+  border:2px solid var(--border); flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; transition:all 0.2s;
+}
+.topic-item.done .topic-check { background:var(--green); border-color:var(--green); }
+
+/* MEMORIES */
+.memory-card {
+  background:var(--card); border:1px solid rgba(255,107,157,0.2);
+  border-radius:12px; padding:16px; margin-bottom:12px; cursor:pointer;
+  position:relative; overflow:hidden;
+}
+.memory-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg, var(--love), transparent);
+}
+.memory-date { font-family:'Space Mono'; font-size:10px; color:var(--muted); margin-bottom:6px; }
+.memory-title { font-size:16px; font-weight:700; color:var(--love); margin-bottom:4px; }
+.memory-text { font-size:13px; color:var(--muted); line-height:1.5; }
+.memory-emoji { font-size:24px; position:absolute; top:14px; right:14px; }
+
+.add-memory-btn {
+  width:100%; padding:14px; border-radius:12px;
+  background:linear-gradient(135deg, rgba(255,107,157,0.1), rgba(255,107,157,0.05));
+  border:1px dashed rgba(255,107,157,0.3);
+  color:var(--love); font-family:'Rajdhani'; font-size:15px; font-weight:700;
+  cursor:pointer; margin-top:4px; transition:all 0.2s; letter-spacing:0.5px;
+}
+
+/* MODALS */
+.modal-overlay {
+  display:none; position:fixed; inset:0; z-index:200;
+  background:rgba(0,0,0,0.7); backdrop-filter:blur(8px);
+  align-items:flex-end; justify-content:center;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:20px 20px 0 0; width:100%; max-width:480px;
+  padding:24px 20px 40px; animation:slideUp 0.3s ease;
+}
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.modal-title { font-family:'Bebas Neue'; font-size:24px; letter-spacing:2px; color:var(--accent); margin-bottom:16px; }
+.modal input, .modal textarea {
+  width:100%; background:var(--card); border:1px solid var(--border);
+  border-radius:10px; padding:12px 14px; color:var(--text);
+  font-family:'Rajdhani'; font-size:15px; margin-bottom:12px;
+  outline:none; transition:border-color 0.2s;
+}
+.modal input:focus, .modal textarea:focus { border-color:var(--accent); }
+.modal textarea { min-height:100px; resize:none; }
+.modal-btns { display:flex; gap:10px; margin-top:4px; }
+.btn-cancel {
+  flex:1; padding:12px; border-radius:10px;
+  background:var(--card); border:1px solid var(--border);
+  color:var(--muted); font-family:'Rajdhani'; font-size:15px; font-weight:700; cursor:pointer;
+}
+.btn-save {
+  flex:2; padding:12px; border-radius:10px;
+  background:var(--accent); border:none;
+  color:var(--bg); font-family:'Rajdhani'; font-size:15px; font-weight:700;
+  cursor:pointer; letter-spacing:0.5px;
+}
+.btn-save.love { background:var(--love); }
+
+.toast {
+  position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-80px);
+  background:var(--card); border:1px solid var(--green); border-radius:10px;
+  padding:10px 20px; font-size:13px; font-weight:700; color:var(--green);
+  z-index:300; transition:transform 0.3s ease; white-space:nowrap;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+.moti-card {
+  background:linear-gradient(135deg, rgba(245,166,35,0.1), rgba(0,212,255,0.06));
+  border:1px solid rgba(245,166,35,0.25); border-radius:12px; padding:18px; margin-bottom:14px;
+}
+.moti-text { font-size:16px; font-weight:600; line-height:1.6; color:var(--text); }
+.moti-shuffle {
+  margin-top:10px; padding:8px 16px; border-radius:8px;
+  background:transparent; border:1px solid var(--accent);
+  color:var(--accent); font-family:'Rajdhani'; font-size:13px; font-weight:700;
+  cursor:pointer; letter-spacing:0.5px; transition:all 0.2s;
+}
+
+.info-pill {
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(0,212,255,0.1); border:1px solid rgba(0,212,255,0.2);
+  border-radius:20px; padding:5px 12px; font-size:12px; color:var(--accent2);
+  font-weight:700; margin:3px 3px 3px 0;
+}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div class="header">
+    <div class="header-top">
+      <div class="screen-title">MISSION NDA</div>
+      <div class="date-chip" id="today-date">--</div>
+    </div>
+    <div class="header-sub">CADET ALISHER · KV JAMALPUR</div>
+  </div>
+
+  <div class="rank-badge">
+    <div class="rank-label">TARGET RANK</div>
+    <div class="rank-name">LIEUTENANT</div>
+    <div class="rank-sub">National Defence Academy · Indian Army</div>
+  </div>
+
+  <div class="countdown-row">
+    <div class="countdown-box"><div class="countdown-num" id="cd-days">--</div><div class="countdown-lbl">DAYS</div></div>
+    <div class="countdown-box"><div class="countdown-num" id="cd-hrs">--</div><div class="countdown-lbl">HRS</div></div>
+    <div class="countdown-box"><div class="countdown-num" id="cd-min">--</div><div class="countdown-lbl">MIN</div></div>
+    <div class="countdown-box"><div class="countdown-num" id="cd-sec">--</div><div class="countdown-lbl">SEC</div></div>
+  </div>
+  <div style="text-align:center;font-size:11px;color:var(--muted);margin-bottom:16px;letter-spacing:1px;">NDA 1 2026 WRITTEN EXAM COUNTDOWN</div>
+
+  <div class="quote-box">
+    <div class="quote-text" id="quote-text"></div>
+    <div class="quote-attr" id="quote-attr"></div>
+    <button class="moti-shuffle" onclick="shuffleQuote()" style="margin-top:10px;">NEW QUOTE ↺</button>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-box">
+      <div class="stat-num" id="stat-done">0</div>
+      <div class="stat-lbl">TODAY DONE</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="stat-topics">0</div>
+      <div class="stat-lbl">TOPICS ✓</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="stat-streak">1</div>
+      <div class="stat-lbl">DAY STREAK</div>
+    </div>
+  </div>
+
+  <div class="card love">
+    <div class="card-title">💗 LATHIGA SRI</div>
+    <div class="love-row">
+      <div class="love-avatar">🌸</div>
+      <div class="love-info">
+        <div class="love-name">Lathiga Sri</div>
+        <div class="love-sub">Coimbatore · NCC Cadet · Yoga 🧘</div>
+        <div class="love-sub" style="margin-top:4px;">Together since May 20, 2025</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="love-days" id="love-days">--</div>
+        <div style="font-size:10px;color:var(--muted);">DAYS</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title">📋 NDA QUICK INFO</div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;">
+      <span class="info-pill">Maths: 300 marks</span>
+      <span class="info-pill">GAT: 600 marks</span>
+      <span class="info-pill">SSB: 900 marks</span>
+      <span class="info-pill">Total: 1800 marks</span>
+      <span class="info-pill">2.4km run</span>
+      <span class="info-pill">Age: 16.5–19.5</span>
+    </div>
+    <div style="font-size:12px;color:var(--muted);">Written → SSB Interview → Medical → Merit List</div>
+  </div>
+</div>
+
+<!-- TIMETABLE -->
+<div class="screen" id="screen-tt">
+  <div class="header">
+    <div class="header-top">
+      <div class="screen-title">TIMETABLE</div>
+      <div class="date-chip" id="tt-today">MON</div>
+    </div>
+    <div class="header-sub">DAILY STUDY SCHEDULE</div>
+  </div>
+  <div class="day-tabs" id="day-tabs"></div>
+  <div class="slot-list" id="slot-list"></div>
+  <button class="add-slot-btn" onclick="openAddSlot()">+ ADD TIME SLOT</button>
+</div>
+
+<!-- SYLLABUS -->
+<div class="screen" id="screen-syl">
+  <div class="header">
+    <div class="header-top">
+      <div class="screen-title">SYLLABUS</div>
+    </div>
+    <div class="header-sub">NDA EXAM TOPICS TRACKER</div>
+  </div>
+  <div class="subject-tabs" id="subject-tabs"></div>
+  <div class="card" style="padding:12px 16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+      <div style="font-size:13px;font-weight:700;" id="syl-subject-name">MATHEMATICS</div>
+      <div style="font-size:13px;color:var(--accent2);font-weight:700;" id="syl-percent">0%</div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="syl-bar" style="width:0%"></div></div>
+    <div style="font-size:11px;color:var(--muted);" id="syl-count">0 / 0 topics completed</div>
+  </div>
+  <div id="topic-list"></div>
+</div>
+
+<!-- MEMORIES -->
+<div class="screen" id="screen-mem">
+  <div class="header">
+    <div class="header-top">
+      <div class="screen-title">MEMORIES</div>
+    </div>
+    <div class="header-sub">YOUR JOURNEY WITH LATHIGA 💗</div>
+  </div>
+  <div id="memory-grid"></div>
+  <button class="add-memory-btn" onclick="openAddMemory()">💗 ADD A MEMORY</button>
+</div>
+
+<!-- FUEL / MOTIVATION -->
+<div class="screen" id="screen-moti">
+  <div class="header">
+    <div class="header-top">
+      <div class="screen-title">FUEL</div>
+    </div>
+    <div class="header-sub">STAY LOCKED IN, LIEUTENANT</div>
+  </div>
+
+  <div class="moti-card">
+    <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:var(--muted);margin-bottom:10px;">TODAY'S MOTIVATION</div>
+    <div class="moti-text" id="moti-main"></div>
+    <button class="moti-shuffle" onclick="shuffleMoti()">NEW ↺</button>
+  </div>
+
+  <div class="card love" style="text-align:center;padding:20px;">
+    <div style="font-size:28px;margin-bottom:8px;">💗</div>
+    <div style="font-size:15px;font-weight:700;color:var(--love);margin-bottom:6px;">For Lathiga</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.6;" id="love-quote-text"></div>
+    <button class="moti-shuffle" style="margin-top:12px;border-color:var(--love);color:var(--love);" onclick="shuffleLoveQuote()">NEW ↺</button>
+  </div>
+
+  <div class="card green-card">
+    <div class="card-title">🏃 PHYSICAL TARGETS</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:14px;font-weight:600;">2.4km Run</span>
+        <span style="font-size:13px;color:var(--green);font-weight:700;">Under 15 min</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:14px;font-weight:600;">Push-ups</span>
+        <span style="font-size:13px;color:var(--green);font-weight:700;">40+ reps</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:14px;font-weight:600;">Sit-ups</span>
+        <span style="font-size:13px;color:var(--green);font-weight:700;">35+ reps</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:14px;font-weight:600;">Chin-ups</span>
+        <span style="font-size:13px;color:var(--green);font-weight:700;">6+ reps</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📅 KEY DATES</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;">
+        <span style="font-size:14px;font-weight:600;">NDA 1 2026 Written</span>
+        <span style="font-size:13px;color:var(--accent);font-weight:700;">Apr 13, 2026</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <span style="font-size:14px;font-weight:600;">Anniversary 💗</span>
+        <span style="font-size:13px;color:var(--love);font-weight:700;">May 20, 2026</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <span style="font-size:14px;font-weight:600;">NDA 2 2026 Written</span>
+        <span style="font-size:13px;color:var(--accent);font-weight:700;">Sep 6, 2026</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="goTo('home',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>HOME
+  </button>
+  <button class="nav-btn" onclick="goTo('tt',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>PLAN
+  </button>
+  <button class="nav-btn" onclick="goTo('syl',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>SYLLABUS
+  </button>
+  <button class="nav-btn" onclick="goTo('mem',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>MEMORIES
+  </button>
+  <button class="nav-btn" onclick="goTo('moti',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>FUEL
+  </button>
+</nav>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-slot">
+  <div class="modal">
+    <div class="modal-title">ADD TIME SLOT</div>
+    <input type="time" id="slot-time-input">
+    <input type="text" id="slot-subject-input" placeholder="Subject (e.g. Maths - Algebra)">
+    <input type="text" id="slot-dur-input" placeholder="Duration (e.g. 1.5 hrs)">
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('modal-slot')">CANCEL</button>
+      <button class="btn-save" onclick="saveSlot()">SAVE SLOT</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-memory">
+  <div class="modal">
+    <div class="modal-title">ADD MEMORY 💗</div>
+    <input type="text" id="mem-title-input" placeholder="Memory title (e.g. First call)">
+    <input type="date" id="mem-date-input">
+    <textarea id="mem-text-input" placeholder="Write what happened, how you felt..."></textarea>
+    <input type="text" id="mem-emoji-input" placeholder="Emoji (e.g. 💗 🌸 ✨)">
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('modal-memory')">CANCEL</button>
+      <button class="btn-save love" onclick="saveMemory()">SAVE 💗</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DAYS = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+
+const QUOTES = [
+  {text:"The soldier above all others prays for peace, for it is the soldier who must suffer the deepest wounds.", attr:"Douglas MacArthur"},
+  {text:"It is not the size of the army. It is the fire in the soldier's heart.", attr:"Army Proverb"},
+  {text:"Train hard, fight easy. The more you sweat in peace, the less you bleed in war.", attr:"Suvorov"},
+  {text:"Discipline is the soul of an army. It makes small numbers formidable.", attr:"George Washington"},
+  {text:"Success is not final, failure is not fatal. It is the courage to continue that counts.", attr:"Winston Churchill"},
+  {text:"The price of excellence is discipline. The cost of mediocrity is disappointment.", attr:"William Arthur Ward"},
+  {text:"Pain is temporary. The pride of wearing those stars lasts forever.", attr:"NDA Cadet"},
+];
+
+const LOVE_QUOTES = [
+  "2000 km she crossed to see you. You can cross these books to reach her. 💗",
+  "She's in Coimbatore believing in you every single day. Don't let that faith down.",
+  "One day you'll walk out in uniform and she'll be the proudest person alive. 🌸",
+  "Lieutenant Alisher. That name is worth every early morning and every late night.",
+  "She crossed half of India for you. You can cross one more chapter. 💗",
+  "May 20 was the beginning. The uniform is the next chapter. 💗",
+  "Your father wears the uniform. Your love believes in the uniform. Now go earn it.",
+];
+
+const MOTI = [
+  "Wake up before the sun. The competition is already running.",
+  "Every MCQ you get wrong today is one you won't get wrong in the exam hall.",
+  "NDA doesn't care about your mood. Show up anyway.",
+  "The exam is the gate. SSB is the test of character. Build both now.",
+  "Your competition has been grinding since Class 9. Close the gap.",
+  "Officers aren't born. They're forged — one hard day at a time.",
+  "There are 400 seats. Millions of dreams. Your job is to be unmissable.",
+  "Study until the textbook feels like a conversation, not a challenge.",
+  "If you skip today, tomorrow has double the weight. Don't stack the debt.",
+  "Class 11 was 72.4%. That's not your ceiling — it's your baseline. Go higher.",
+];
+
+const SYLLABUS_DATA = {
+  "MATHS":[
+    {name:"Sets, Relations & Functions",tag:"imp"},{name:"Complex Numbers",tag:"imp"},
+    {name:"Quadratic Equations",tag:"imp"},{name:"Permutation & Combination",tag:"med"},
+    {name:"Binomial Theorem",tag:"med"},{name:"Sequence & Series",tag:"med"},
+    {name:"Trigonometry",tag:"imp"},{name:"Inverse Trig Functions",tag:"med"},
+    {name:"Cartesian System & Lines",tag:"imp"},{name:"Circles & Conics",tag:"imp"},
+    {name:"3D Geometry",tag:"med"},{name:"Vectors",tag:"imp"},
+    {name:"Matrices & Determinants",tag:"imp"},{name:"Limits & Continuity",tag:"imp"},
+    {name:"Differentiation",tag:"imp"},{name:"Integration",tag:"imp"},
+    {name:"Differential Equations",tag:"med"},{name:"Probability",tag:"imp"},
+    {name:"Statistics",tag:"easy"},
+  ],
+  "PHYSICS":[
+    {name:"Physical World & Measurement",tag:"easy"},{name:"Laws of Motion",tag:"imp"},
+    {name:"Work, Energy, Power",tag:"imp"},{name:"Gravitation",tag:"imp"},
+    {name:"Properties of Matter",tag:"med"},{name:"Heat & Thermodynamics",tag:"imp"},
+    {name:"Oscillations & Waves",tag:"med"},{name:"Electrostatics",tag:"imp"},
+    {name:"Current Electricity",tag:"imp"},{name:"Magnetism",tag:"imp"},
+    {name:"Electromagnetic Waves",tag:"med"},{name:"Ray & Wave Optics",tag:"imp"},
+    {name:"Modern Physics",tag:"imp"},
+  ],
+  "CHEMISTRY":[
+    {name:"Basic Concepts of Chemistry",tag:"easy"},{name:"Structure of Atom",tag:"med"},
+    {name:"Chemical Bonding",tag:"imp"},{name:"States of Matter",tag:"med"},
+    {name:"Thermodynamics",tag:"imp"},{name:"Equilibrium",tag:"imp"},
+    {name:"Redox Reactions",tag:"med"},{name:"Periodic Table",tag:"imp"},
+    {name:"Hydrogen & s-block",tag:"easy"},{name:"Organic Chemistry Basics",tag:"imp"},
+    {name:"Hydrocarbons",tag:"med"},{name:"Environmental Chemistry",tag:"easy"},
+  ],
+  "ENGLISH":[
+    {name:"Spotting Errors",tag:"imp"},{name:"Reading Comprehension",tag:"imp"},
+    {name:"Vocabulary / Synonyms",tag:"imp"},{name:"Antonyms",tag:"med"},
+    {name:"Idioms & Phrases",tag:"imp"},{name:"Sentence Improvement",tag:"med"},
+    {name:"Fill in the Blanks",tag:"imp"},{name:"Para Jumbles",tag:"med"},
+  ],
+  "GK":[
+    {name:"History of India",tag:"imp"},{name:"Indian Geography",tag:"imp"},
+    {name:"Indian Polity & Constitution",tag:"imp"},{name:"General Science",tag:"med"},
+    {name:"Defence & Current Affairs",tag:"imp"},{name:"Sports",tag:"easy"},
+    {name:"Books & Authors",tag:"easy"},{name:"Awards & Honours",tag:"med"},
+  ],
+};
+
+const DEFAULT_SLOTS = {
+  MON:[{time:"05:30",subject:"Morning PT / Run",dur:"45 min"},{time:"07:00",subject:"Maths (NDA Pattern)",dur:"1.5 hrs"},{time:"09:00",subject:"School",dur:"6 hrs"},{time:"16:00",subject:"Physics / Chemistry",dur:"1.5 hrs"},{time:"18:00",subject:"English / GK",dur:"1 hr"},{time:"20:00",subject:"Revision + Mock MCQs",dur:"1 hr"}],
+  TUE:[{time:"05:30",subject:"Morning PT",dur:"45 min"},{time:"07:00",subject:"Maths (NDA Pattern)",dur:"1.5 hrs"},{time:"09:00",subject:"School",dur:"6 hrs"},{time:"16:00",subject:"GK + Current Affairs",dur:"1 hr"},{time:"18:00",subject:"Physics",dur:"1.5 hrs"},{time:"20:00",subject:"Mock Test",dur:"1 hr"}],
+  WED:[{time:"05:30",subject:"Morning Run 2.4km",dur:"30 min"},{time:"07:00",subject:"Maths",dur:"1.5 hrs"},{time:"09:00",subject:"School",dur:"6 hrs"},{time:"16:00",subject:"Chemistry",dur:"1.5 hrs"},{time:"18:00",subject:"English Practice",dur:"1 hr"},{time:"20:00",subject:"Revision",dur:"1 hr"}],
+  THU:[{time:"05:30",subject:"Morning PT",dur:"45 min"},{time:"07:00",subject:"Maths",dur:"1.5 hrs"},{time:"09:00",subject:"School",dur:"6 hrs"},{time:"16:00",subject:"Physics",dur:"1.5 hrs"},{time:"18:00",subject:"GK",dur:"1 hr"},{time:"20:00",subject:"Mock MCQs",dur:"1 hr"}],
+  FRI:[{time:"05:30",subject:"Morning Run",dur:"45 min"},{time:"07:00",subject:"Maths",dur:"1.5 hrs"},{time:"09:00",subject:"School",dur:"6 hrs"},{time:"16:00",subject:"Chemistry",dur:"1.5 hrs"},{time:"18:00",subject:"English",dur:"1 hr"},{time:"20:00",subject:"Weekly Revision",dur:"1 hr"}],
+  SAT:[{time:"06:00",subject:"Long Run / PT",dur:"1 hr"},{time:"08:00",subject:"Maths Full Test",dur:"2 hrs"},{time:"11:00",subject:"GK + Current Affairs",dur:"1.5 hrs"},{time:"15:00",subject:"Physics / Chemistry",dur:"2 hrs"},{time:"18:00",subject:"English",dur:"1 hr"},{time:"20:00",subject:"Mock Test Analysis",dur:"1 hr"}],
+  SUN:[{time:"06:30",subject:"Long Run + PT",dur:"1 hr"},{time:"09:00",subject:"Weak Topic Revision",dur:"2 hrs"},{time:"12:00",subject:"GK Reading",dur:"1 hr"},{time:"16:00",subject:"Full Mock Test",dur:"2.5 hrs"},{time:"19:00",subject:"Analysis + Planning",dur:"1 hr"}],
+};
+
+const DEFAULT_MEMORIES = [
+  {title:"First DM on Instagram",date:"2025-05-20",text:"The day everything changed. You slid into DMs and neither of you knew it would become this. 🌸",emoji:"💌"},
+  {title:"You became official",date:"2025-05-20",text:"May 20, 2025. The day she said yes and became yours. Anniversary locked forever. 💗",emoji:"💗"},
+  {title:"Lathiga came to Munger",date:"2025-12-01",text:"2000 km. She actually came. That December visit proved this is real. ✨",emoji:"🌍"},
+];
+
+// STATE
+let state = {};
+try { state = JSON.parse(localStorage.getItem('nda_state')||'{}'); } catch(e){}
+if(!state.slots) state.slots = JSON.parse(JSON.stringify(DEFAULT_SLOTS));
+if(!state.done) state.done = {};
+if(!state.topics) state.topics = {};
+if(!state.memories) state.memories = JSON.parse(JSON.stringify(DEFAULT_MEMORIES));
+function save() { try{localStorage.setItem('nda_state',JSON.stringify(state));}catch(e){} }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function goTo(name,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='tt') renderTimetable();
+  if(name==='syl') renderSyllabus();
+  if(name==='mem') renderMemories();
+  if(name==='moti'){shuffleMoti();shuffleLoveQuote();}
+}
+
+// HOME
+function initHome(){
+  const d = new Date();
+  document.getElementById('today-date').textContent = d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'}).toUpperCase();
+  document.getElementById('tt-today').textContent = DAYS[d.getDay()];
+
+  const target = new Date('2026-04-13T00:00:00');
+  function tick(){
+    const diff = target - new Date();
+    if(diff<=0){['cd-days','cd-hrs','cd-min','cd-sec'].forEach(id=>document.getElementById(id).textContent='0');return;}
+    document.getElementById('cd-days').textContent = Math.floor(diff/86400000);
+    document.getElementById('cd-hrs').textContent = String(Math.floor((diff%86400000)/3600000)).padStart(2,'0');
+    document.getElementById('cd-min').textContent = String(Math.floor((diff%3600000)/60000)).padStart(2,'0');
+    document.getElementById('cd-sec').textContent = String(Math.floor((diff%60000)/1000)).padStart(2,'0');
+  }
+  tick(); setInterval(tick,1000);
+
+  const loveDays = Math.floor((new Date()-new Date('2025-05-20'))/86400000);
+  document.getElementById('love-days').textContent = loveDays;
+  updateHomeStats();
+  shuffleQuote();
+  shuffleLoveQuote();
+  shuffleMoti();
+}
+
+function updateHomeStats(){
+  const dayKey = DAYS[new Date().getDay()];
+  const slots = state.slots[dayKey]||[];
+  const doneToday = slots.filter((_,i)=>state.done[dayKey+'_'+i]).length;
+  document.getElementById('stat-done').textContent = doneToday+'/'+slots.length;
+  let td=0; Object.keys(state.topics).forEach(k=>{if(state.topics[k])td++;});
+  document.getElementById('stat-topics').textContent = td;
+}
+
+function shuffleQuote(){
+  const q = QUOTES[Math.floor(Math.random()*QUOTES.length)];
+  document.getElementById('quote-text').textContent = '"'+q.text+'"';
+  document.getElementById('quote-attr').textContent = '— '+q.attr;
+}
+function shuffleLoveQuote(){
+  document.getElementById('love-quote-text').textContent = LOVE_QUOTES[Math.floor(Math.random()*LOVE_QUOTES.length)];
+}
+function shuffleMoti(){
+  document.getElementById('moti-main').textContent = MOTI[Math.floor(Math.random()*MOTI.length)];
+}
+
+// TIMETABLE
+let activeDay = DAYS[new Date().getDay()];
+function renderTimetable(){
+  const tabs = document.getElementById('day-tabs');
+  tabs.innerHTML='';
+  DAYS.forEach(d=>{
+    const btn=document.createElement('button');
+    btn.className='day-tab'+(d===activeDay?' active':'');
+    btn.textContent=d;
+    btn.onclick=()=>{activeDay=d;renderTimetable();};
+    tabs.appendChild(btn);
+  });
+  const list=document.getElementById('slot-list');
+  list.innerHTML='';
+  const slots=state.slots[activeDay]||[];
+  if(!slots.length){
+    list.innerHTML='<div style="text-align:center;color:var(--muted);padding:30px;font-size:14px;">No slots yet. Add one!</div>';
+    return;
+  }
+  slots.forEach((slot,i)=>{
+    const key=activeDay+'_'+i;
+    const done=!!state.done[key];
+    const div=document.createElement('div');
+    div.className='slot-item'+(done?' done':'');
+    div.innerHTML=`
+      <div class="slot-time">${slot.time}</div>
+      <div style="flex:1"><div class="slot-subject">${slot.subject}</div><div class="slot-dur">${slot.dur}</div></div>
+      <div class="slot-check">${done?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
+    `;
+    div.onclick=()=>{
+      state.done[key]=!state.done[key];
+      if(state.done[key])showToast('✅ Marked done!');
+      save();renderTimetable();updateHomeStats();
+    };
+    list.appendChild(div);
+  });
+}
+
+function openAddSlot(){
+  ['slot-time-input','slot-subject-input','slot-dur-input'].forEach(id=>document.getElementById(id).value='');
+  openModal('modal-slot');
+}
+function saveSlot(){
+  const time=document.getElementById('slot-time-input').value;
+  const subject=document.getElementById('slot-subject-input').value.trim();
+  const dur=document.getElementById('slot-dur-input').value.trim();
+  if(!subject){showToast('⚠️ Enter a subject!');return;}
+  if(!state.slots[activeDay])state.slots[activeDay]=[];
+  state.slots[activeDay].push({time:time||'--:--',subject,dur:dur||''});
+  state.slots[activeDay].sort((a,b)=>a.time.localeCompare(b.time));
+  save();closeModal('modal-slot');renderTimetable();showToast('✅ Slot added!');
+}
+
+// SYLLABUS
+let activeSub='MATHS';
+function renderSyllabus(){
+  const subjects=Object.keys(SYLLABUS_DATA);
+  const tabs=document.getElementById('subject-tabs');
+  tabs.innerHTML='';
+  subjects.forEach(s=>{
+    const btn=document.createElement('button');
+    btn.className='subject-tab'+(s===activeSub?' active':'');
+    btn.textContent=s;
+    btn.onclick=()=>{activeSub=s;renderSyllabus();};
+    tabs.appendChild(btn);
+  });
+  const topics=SYLLABUS_DATA[activeSub];
+  const done=topics.filter((_,i)=>state.topics[activeSub+'_'+i]).length;
+  const pct=topics.length?Math.round(done/topics.length*100):0;
+  document.getElementById('syl-subject-name').textContent=activeSub;
+  document.getElementById('syl-percent').textContent=pct+'%';
+  document.getElementById('syl-bar').style.width=pct+'%';
+  document.getElementById('syl-count').textContent=done+' / '+topics.length+' topics completed';
+  const list=document.getElementById('topic-list');
+  list.innerHTML='';
+  topics.forEach((t,i)=>{
+    const key=activeSub+'_'+i;
+    const isDone=!!state.topics[key];
+    const tagClass={imp:'tag-imp',med:'tag-med',easy:'tag-easy'}[t.tag];
+    const tagLabel={imp:'HIGH',med:'MED',easy:'EASY'}[t.tag];
+    const div=document.createElement('div');
+    div.className='topic-item'+(isDone?' done':'');
+    div.innerHTML=`
+      <div class="topic-check">${isDone?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
+      <div class="topic-name">${t.name}</div>
+      <span class="topic-tag ${tagClass}">${tagLabel}</span>
+    `;
+    div.onclick=()=>{
+      state.topics[key]=!state.topics[key];
+      save();renderSyllabus();updateHomeStats();
+      if(state.topics[key])showToast('✅ Topic done!');
+    };
+    list.appendChild(div);
+  });
+}
+
+// MEMORIES
+function renderMemories(){
+  const grid=document.getElementById('memory-grid');
+  grid.innerHTML='';
+  // reverse() but track original index for deletion
+  const indexed = state.memories.map((m,i)=>({...m,_i:i})).reverse();
+  indexed.forEach(m=>{
+    const div=document.createElement('div');
+    div.className='memory-card';
+    div.innerHTML=`
+      <div class="memory-emoji">${m.emoji||'💗'}</div>
+      <div class="memory-date">${m.date}</div>
+      <div class="memory-title">${m.title}</div>
+      <div class="memory-text">${m.text}</div>
+      <button onclick="deleteMemory(${m._i},event)" style="
+        margin-top:12px; padding:6px 14px; border-radius:8px;
+        background:rgba(255,71,87,0.1); border:1px solid rgba(255,71,87,0.3);
+        color:#ff4757; font-family:'Rajdhani',sans-serif; font-size:12px;
+        font-weight:700; cursor:pointer; letter-spacing:0.5px;
+      ">🗑 DELETE</button>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function deleteMemory(idx, e){
+  e.stopPropagation();
+  if(!confirm('Delete this memory?')) return;
+  state.memories.splice(idx,1);
+  save(); renderMemories();
+  showToast('🗑 Memory deleted');
+}
+
+function openAddMemory(){
+  document.getElementById('mem-title-input').value='';
+  document.getElementById('mem-date-input').value=new Date().toISOString().split('T')[0];
+  document.getElementById('mem-text-input').value='';
+  document.getElementById('mem-emoji-input').value='';
+  openModal('modal-memory');
+}
+function saveMemory(){
+  const title=document.getElementById('mem-title-input').value.trim();
+  const date=document.getElementById('mem-date-input').value;
+  const text=document.getElementById('mem-text-input').value.trim();
+  const emoji=document.getElementById('mem-emoji-input').value.trim()||'💗';
+  if(!title||!text){showToast('⚠️ Fill title and text!');return;}
+  state.memories.push({title,date,text,emoji});
+  save();closeModal('modal-memory');renderMemories();showToast('💗 Memory saved!');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');});
+});
+
+initHome();
+renderTimetable();
+</script>
+</body>
+</html>
